@@ -1,0 +1,17 @@
+build/
+.vs/
+.vscode/
+out/
+
+*.user
+*.suo
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+
+*.exe
+*.pdb
+*.ilk
+*.obj
+*.lib
+*.dll
