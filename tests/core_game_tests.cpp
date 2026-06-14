@@ -16,6 +16,7 @@
 
 using tetris::core::GameState;
 using tetris::core::GamePhase;
+using tetris::core::LockSpinType;
 using tetris::core::PieceGenerator;
 using tetris::core::RotationDirection;
 using tetris::core::Tetromino;
@@ -262,6 +263,85 @@ int main()
 
         assert(occupiedCount == 1);
         assert(game.board().isCellOccupied(4, game.board().height() - 1));
+    }
+
+    {
+        GameState game{PieceGenerator{std::array<int, 7>{0, 0, 1, 0, 0, 0, 0}, 123U}};
+
+        game.moveLeft();
+        game.moveLeft();
+        game.moveLeft();
+        assert(game.rotateClockwise());
+
+        const auto position = game.activePiecePosition();
+        game.board().setCell(position.x + 0, position.y + 0, true);
+        game.board().setCell(position.x + 2, position.y + 0, true);
+        game.board().setCell(position.x + 2, position.y + 2, true);
+        game.board().setCell(position.x + 1, position.y + 3, true);
+
+        game.hardDrop();
+
+        assert(game.lastLockResult().spinType == LockSpinType::TSpin);
+        assert(game.lastLockResult().pieceType == TetrominoType::T);
+    }
+
+    {
+        GameState game{PieceGenerator{std::array<int, 7>{0, 0, 1, 0, 0, 0, 0}, 123U}};
+
+        game.moveLeft();
+        game.moveLeft();
+        game.moveLeft();
+        assert(game.rotateClockwise());
+
+        const auto position = game.activePiecePosition();
+        game.board().setCell(position.x + 0, position.y + 0, true);
+        game.board().setCell(position.x + 0, position.y + 2, true);
+        game.board().setCell(position.x + 2, position.y + 2, true);
+        game.board().setCell(position.x + 1, position.y + 3, true);
+
+        game.hardDrop();
+
+        assert(game.lastLockResult().spinType == LockSpinType::TSpinMini);
+        assert(game.lastLockResult().pieceType == TetrominoType::T);
+    }
+
+    {
+        GameState game{PieceGenerator{std::array<int, 7>{0, 0, 1, 0, 0, 0, 0}, 123U}};
+
+        game.moveLeft();
+        game.moveLeft();
+        game.moveLeft();
+        assert(game.rotateClockwise());
+        assert(game.moveRight());
+
+        const auto position = game.activePiecePosition();
+        game.board().setCell(position.x + 0, position.y + 0, true);
+        game.board().setCell(position.x + 2, position.y + 0, true);
+        game.board().setCell(position.x + 0, position.y + 2, true);
+        game.board().setCell(position.x + 1, position.y + 3, true);
+
+        game.hardDrop();
+
+        assert(game.lastLockResult().spinType == LockSpinType::None);
+    }
+
+    {
+        GameState game{PieceGenerator{std::array<int, 7>{0, 0, 0, 0, 0, 0, 1}, 123U}};
+
+        game.moveLeft();
+        game.moveLeft();
+        game.moveLeft();
+        assert(game.rotateClockwise());
+        const auto position = game.activePiecePosition();
+        game.board().setCell(position.x + 0, position.y + 0, true);
+        game.board().setCell(position.x + 2, position.y + 0, true);
+        game.board().setCell(position.x + 0, position.y + 2, true);
+        game.board().setCell(position.x + 1, position.y + 3, true);
+
+        game.hardDrop();
+
+        assert(game.lastLockResult().spinType == LockSpinType::None);
+        assert(game.lastLockResult().pieceType == TetrominoType::L);
     }
 
     return 0;

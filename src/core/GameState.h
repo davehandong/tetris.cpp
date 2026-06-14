@@ -21,6 +21,17 @@ struct RotationInfo {
     int toRotation{0};
 };
 
+enum class LockSpinType {
+    None,
+    TSpinMini,
+    TSpin
+};
+
+struct LockResult {
+    TetrominoType pieceType{TetrominoType::T};
+    LockSpinType spinType{LockSpinType::None};
+};
+
 class GameState {
 public:
     GameState();
@@ -31,6 +42,7 @@ public:
     [[nodiscard]] const Tetromino& activePiece() const;
     [[nodiscard]] GridPosition activePiecePosition() const;
     [[nodiscard]] const RotationInfo& lastRotation() const;
+    [[nodiscard]] const LockResult& lastLockResult() const;
     [[nodiscard]] GamePhase phase() const;
     [[nodiscard]] bool isLineClearingRow(int y) const;
 
@@ -48,13 +60,18 @@ private:
     Tetromino activePiece_{TetrominoType::T};
     PieceGenerator pieceGenerator_;
     RotationInfo lastRotation_{};
+    LockResult lastLockResult_{};
     GamePhase phase_{GamePhase::Playing};
     std::array<bool, config::BoardHeight> clearingRows_{};
     float lockDelaySeconds_{0.0F};
     int lockDelayResetCount_{0};
     float lineClearDelaySeconds_{0.0F};
+    bool lastSuccessfulActionWasRotation_{false};
 
     [[nodiscard]] bool canPlace(const Tetromino& piece) const;
+    [[nodiscard]] bool isOccupiedOrOutsideBoard(GridPosition position) const;
+    [[nodiscard]] LockResult buildLockResult() const;
+    [[nodiscard]] LockSpinType classifyTSpin() const;
     [[nodiscard]] bool isActivePieceGrounded() const;
     void updateLockDelay(float deltaSeconds);
     void resetLockDelay();

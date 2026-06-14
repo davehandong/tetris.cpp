@@ -127,6 +127,11 @@ const RotationInfo& GameState::lastRotation() const
     return lastRotation_;
 }
 
+const LockResult& GameState::lastLockResult() const
+{
+    return lastLockResult_;
+}
+
 GamePhase GameState::phase() const
 {
     return phase_;
@@ -161,6 +166,8 @@ void GameState::reset()
     board_.clear();
     phase_ = GamePhase::Playing;
     clearingRows_.fill(false);
+    lastLockResult_ = LockResult{};
+    lastSuccessfulActionWasRotation_ = false;
     resetLockDelay();
     lineClearDelaySeconds_ = 0.0F;
     spawnNextPiece();
@@ -265,6 +272,65 @@ bool GameState::canPlace(const Tetromino& piece) const
     return true;
 }
 
+bool GameState::isOccupiedOrOutsideBoard(GridPosition position) const
+{
+    if (position.x < 0 || position.x >= Board::width() || position.y < 0 || position.y >= Board::height()) {
+        return true;
+    }
+
+    return board_.isCellOccupied(position.x, position.y);
+}
+
+LockResult GameState::buildLockResult() const
+{
+    return LockResult{
+        .pieceType = activePiece_.type(),
+        .spinType = classifyTSpin(),
+    };
+}
+
+LockSpinType GameState::classifyTSpin() const
+{
+    if (activePiece_.type() != TetrominoType::T || !lastSuccessfulActionWasRotation_ || !lastRotation_.succeeded) {
+        return LockSpinType::None;
+    }
+
+    const auto position = activePiece_.position();
+    const std::array<GridPosition, 4> corners{{
+        {position.x + 0, position.y + 0},
+        {position.x + 2, position.y + 0},
+        {position.x + 0, position.y + 2},
+        {position.x + 2, position.y + 2},
+    }};
+
+    int occupiedCorners = 0;
+    for (const auto corner : corners) {
+        if (isOccupiedOrOutsideBoard(corner)) {
+            ++occupiedCorners;
+        }
+    }
+
+    if (occupiedCorners < 3) {
+        return LockSpinType::None;
+    }
+
+    const std::array<bool, 4> occupied{{
+        isOccupiedOrOutsideBoard(corners[0]),
+        isOccupiedOrOutsideBoard(corners[1]),
+        isOccupiedOrOutsideBoard(corners[2]),
+        isOccupiedOrOutsideBoard(corners[3]),
+    }};
+
+    const int rotation = activePiece_.rotation();
+    const bool frontCornersOccupied =
+        (rotation == 0 && occupied[0] && occupied[1]) ||
+        (rotation == 1 && occupied[1] && occupied[3]) ||
+        (rotation == 2 && occupied[2] && occupied[3]) ||
+        (rotation == 3 && occupied[0] && occupied[2]);
+
+    return frontCornersOccupied ? LockSpinType::TSpin : LockSpinType::TSpinMini;
+}
+
 bool GameState::isActivePieceGrounded() const
 {
     auto dropped = activePiece_;
@@ -317,6 +383,7 @@ bool GameState::tryMove(int dx, int dy)
     }
 
     activePiece_ = moved;
+    lastSuccessfulActionWasRotation_ = false;
     return true;
 }
 
@@ -334,6 +401,7 @@ bool GameState::tryRotate(RotationDirection direction)
 
         if (canPlace(kicked)) {
             activePiece_ = kicked;
+            lastSuccessfulActionWasRotation_ = true;
             lastRotation_ = RotationInfo{
                 .succeeded = true,
                 .usedKick = i != 0,
@@ -361,6 +429,8 @@ bool GameState::tryRotate(RotationDirection direction)
 
 void GameState::lockActivePiece()
 {
+    lastLockResult_ = buildLockResult();
+
     for (const auto cell : activePiece_.cells()) {
         board_.setCell(cell.x, cell.y, true);
     }
@@ -441,6 +511,7 @@ void GameState::spawnNextPiece()
     activePiece_ = Tetromino{pieceGenerator_.next()};
     activePiece_.setPosition(GridPosition{3, 0});
     lastRotation_ = RotationInfo{};
+    lastSuccessfulActionWasRotation_ = false;
     resetLockDelay();
 }
 
