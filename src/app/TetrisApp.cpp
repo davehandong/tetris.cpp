@@ -5,6 +5,29 @@
 
 namespace tetris::app {
 
+namespace {
+
+void applyHorizontalMove(core::GameState& state, HorizontalMoveStep step)
+{
+    if (step == HorizontalMoveStep::Left) {
+        state.moveLeft();
+        return;
+    }
+
+    if (step == HorizontalMoveStep::Right) {
+        state.moveRight();
+    }
+}
+
+} // namespace
+
+TetrisApp::TetrisApp()
+    : horizontalMoveRepeater_(
+        config::HorizontalMoveRepeatDelaySeconds,
+        config::HorizontalMoveRepeatIntervalSeconds)
+{
+}
+
 void TetrisApp::run()
 {
     InitWindow(config::WindowWidth, config::WindowHeight, config::WindowTitle);
@@ -27,15 +50,11 @@ void TetrisApp::update(const input::InputState& inputState)
 
     if (inputState.restartPressed) {
         state_.reset();
+        horizontalMoveRepeater_.reset();
     }
 
-    if (inputState.moveLeftPressed) {
-        state_.moveLeft();
-    }
-
-    if (inputState.moveRightPressed) {
-        state_.moveRight();
-    }
+    const float frameTime = GetFrameTime();
+    applyHorizontalMove(state_, horizontalMoveRepeater_.update(inputState, frameTime));
 
     if (inputState.rotateCounterClockwisePressed) {
         state_.rotateCounterClockwise();
@@ -51,7 +70,7 @@ void TetrisApp::update(const input::InputState& inputState)
         return;
     }
 
-    dropAccumulatorSeconds_ += GetFrameTime();
+    dropAccumulatorSeconds_ += frameTime;
 
     const float dropInterval = inputState.softDropHeld
         ? config::SoftDropIntervalSeconds

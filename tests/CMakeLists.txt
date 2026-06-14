@@ -25,3 +25,18 @@ add_test(
     NAME tetris_core_game_tests
     COMMAND tetris_core_game_tests
 )
+
+add_executable(tetris_horizontal_movement_tests
+    horizontal_movement_tests.cpp
+)
+
+target_link_libraries(tetris_horizontal_movement_tests
+    PRIVATE
+        tetris_app_logic
+        tetris_input_mapping
+)
+
+add_test(
+    NAME tetris_horizontal_movement_tests
+    COMMAND tetris_horizontal_movement_tests
+)

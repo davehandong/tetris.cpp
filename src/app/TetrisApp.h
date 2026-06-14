@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameState.h"
+#include "HorizontalMoveRepeater.h"
 #include "RaylibInput.h"
 #include "RaylibRenderer.h"
 
@@ -8,12 +9,15 @@ namespace tetris::app {
 
 class TetrisApp {
 public:
+    TetrisApp();
+
     void run();
 
 private:
     core::GameState state_;
     input::RaylibInput input_;
     render::RaylibRenderer renderer_;
+    HorizontalMoveRepeater horizontalMoveRepeater_;
     bool shouldQuit_{false};
     float dropAccumulatorSeconds_{0.0F};
 

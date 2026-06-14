@@ -9,6 +9,20 @@ int main()
 {
     {
         KeySnapshot keys{};
+        keys.leftPressed = true;
+        keys.leftHeld = true;
+        keys.dHeld = true;
+
+        const auto state = mapKeySnapshotToInputState(keys);
+
+        assert(state.moveLeftPressed);
+        assert(state.moveLeftHeld);
+        assert(!state.moveRightPressed);
+        assert(state.moveRightHeld);
+    }
+
+    {
+        KeySnapshot keys{};
         keys.upPressed = true;
 
         const auto state = mapKeySnapshotToInputState(keys);

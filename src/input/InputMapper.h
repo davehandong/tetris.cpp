@@ -6,9 +6,13 @@ namespace tetris::input {
 
 struct KeySnapshot {
     bool leftPressed{false};
+    bool leftHeld{false};
     bool aPressed{false};
+    bool aHeld{false};
     bool rightPressed{false};
+    bool rightHeld{false};
     bool dPressed{false};
+    bool dHeld{false};
     bool downHeld{false};
     bool sHeld{false};
     bool upPressed{false};

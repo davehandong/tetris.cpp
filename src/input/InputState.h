@@ -4,7 +4,9 @@ namespace tetris::input {
 
 struct InputState {
     bool moveLeftPressed{false};
+    bool moveLeftHeld{false};
     bool moveRightPressed{false};
+    bool moveRightHeld{false};
     bool softDropHeld{false};
     bool hardDropPressed{false};
     bool rotateCounterClockwisePressed{false};
