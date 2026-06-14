@@ -1,5 +1,7 @@
 #pragma once
 
+#include <array>
+
 namespace tetris::config {
 
 constexpr int BoardWidth = 10;
@@ -11,6 +13,9 @@ constexpr int WindowHeight = BoardHeight * CellSize;
 
 constexpr float NormalDropIntervalSeconds = 0.6F;
 constexpr float SoftDropIntervalSeconds = 0.05F;
+
+// Weight order: I, O, T, S, Z, J, L. Larger values make a piece more likely.
+constexpr std::array<int, 7> TetrominoSpawnWeights{1, 1, 1, 1, 1, 1, 1};
 
 constexpr const char* WindowTitle = "tetris.cpp";
 

@@ -1,6 +1,7 @@
 add_library(tetris_core
     Board.cpp
     GameState.cpp
+    PieceGenerator.cpp
     Tetromino.cpp
 )
 

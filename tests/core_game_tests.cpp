@@ -1,11 +1,29 @@
 #include "GameState.h"
+#include "PieceGenerator.h"
 
 #include <cassert>
+#include <array>
 
 using tetris::core::GameState;
+using tetris::core::PieceGenerator;
+using tetris::core::TetrominoType;
 
 int main()
 {
+    {
+        PieceGenerator generator{std::array<int, 7>{0, 0, 0, 0, 0, 0, 1}, 123U};
+
+        for (int i = 0; i < 20; ++i) {
+            assert(generator.next() == TetrominoType::L);
+        }
+    }
+
+    {
+        GameState game{PieceGenerator{std::array<int, 7>{0, 0, 0, 0, 0, 0, 1}, 123U}};
+
+        assert(game.activePiece().type() == TetrominoType::L);
+    }
+
     {
         GameState game;
         const auto before = game.activePiecePosition();
@@ -46,6 +64,30 @@ int main()
         const auto leftmost = game.activePiecePosition();
         assert(!game.moveLeft());
         assert(game.activePiecePosition().x == leftmost.x);
+    }
+
+    {
+        GameState game{PieceGenerator{std::array<int, 7>{0, 0, 1, 0, 0, 0, 0}, 123U}};
+
+        for (int x = 0; x < game.board().width(); ++x) {
+            if (x < 3 || x > 5) {
+                game.board().setCell(x, game.board().height() - 1, true);
+            }
+        }
+
+        game.hardDrop();
+
+        int occupiedCount = 0;
+        for (int y = 0; y < game.board().height(); ++y) {
+            for (int x = 0; x < game.board().width(); ++x) {
+                if (game.board().isCellOccupied(x, y)) {
+                    ++occupiedCount;
+                }
+            }
+        }
+
+        assert(occupiedCount == 1);
+        assert(game.board().isCellOccupied(4, game.board().height() - 1));
     }
 
     return 0;
