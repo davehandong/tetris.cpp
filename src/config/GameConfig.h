@@ -7,8 +7,11 @@ namespace tetris::config {
 constexpr int BoardWidth = 10;
 constexpr int BoardHeight = 20;
 constexpr int CellSize = 30;
+constexpr int SidePanelWidth = 180;
+constexpr int SidePanelPadding = 18;
 
-constexpr int WindowWidth = BoardWidth * CellSize;
+constexpr int BoardPixelWidth = BoardWidth * CellSize;
+constexpr int WindowWidth = BoardPixelWidth + SidePanelWidth;
 constexpr int WindowHeight = BoardHeight * CellSize;
 
 constexpr float NormalDropIntervalSeconds = 0.6F;

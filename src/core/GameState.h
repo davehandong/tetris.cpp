@@ -41,10 +41,14 @@ public:
     [[nodiscard]] Board& board();
     [[nodiscard]] const Tetromino& activePiece() const;
     [[nodiscard]] GridPosition activePiecePosition() const;
+    [[nodiscard]] TetrominoType nextPieceType() const;
     [[nodiscard]] const RotationInfo& lastRotation() const;
     [[nodiscard]] const LockResult& lastLockResult() const;
     [[nodiscard]] GamePhase phase() const;
     [[nodiscard]] bool isLineClearingRow(int y) const;
+    [[nodiscard]] int score() const;
+    [[nodiscard]] int linesCleared() const;
+    [[nodiscard]] int piecesLocked() const;
 
     void update(float deltaSeconds);
     void reset();
@@ -59,6 +63,7 @@ private:
     Board board_;
     Tetromino activePiece_{TetrominoType::T};
     PieceGenerator pieceGenerator_;
+    TetrominoType nextPieceType_{TetrominoType::T};
     RotationInfo lastRotation_{};
     LockResult lastLockResult_{};
     GamePhase phase_{GamePhase::Playing};
@@ -67,6 +72,9 @@ private:
     int lockDelayResetCount_{0};
     float lineClearDelaySeconds_{0.0F};
     bool lastSuccessfulActionWasRotation_{false};
+    int score_{0};
+    int linesCleared_{0};
+    int piecesLocked_{0};
 
     [[nodiscard]] bool canPlace(const Tetromino& piece) const;
     [[nodiscard]] bool isOccupiedOrOutsideBoard(GridPosition position) const;
@@ -79,10 +87,13 @@ private:
     bool tryMove(int dx, int dy);
     bool tryRotate(RotationDirection direction);
     void lockActivePiece();
+    void updateStatsAfterLock(int clearedLineCount);
     [[nodiscard]] bool markFullLines();
+    [[nodiscard]] int markedLineCount() const;
     void finishLineClear();
     [[nodiscard]] bool isLineFull(int y) const;
     void removeLine(int y);
+    void initializePieceQueue();
     void spawnNextPiece();
 };
 

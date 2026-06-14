@@ -62,6 +62,7 @@ int main()
         GameState game{PieceGenerator{std::array<int, 7>{0, 0, 0, 0, 0, 0, 1}, 123U}};
 
         assert(game.activePiece().type() == TetrominoType::L);
+        assert(game.nextPieceType() == TetrominoType::L);
     }
 
     {
@@ -130,6 +131,23 @@ int main()
 
         assert(occupiedCount == 4);
         assert(game.activePiecePosition().y == 0);
+        assert(game.piecesLocked() == 1);
+    }
+
+    {
+        GameState game{PieceGenerator{std::array<int, 7>{0, 0, 1, 0, 0, 0, 0}, 123U}};
+
+        for (int x = 0; x < game.board().width(); ++x) {
+            if (x < 3 || x > 5) {
+                game.board().setCell(x, game.board().height() - 1, true);
+            }
+        }
+
+        game.hardDrop();
+
+        assert(game.score() == 100);
+        assert(game.linesCleared() == 1);
+        assert(game.piecesLocked() == 1);
     }
 
     {

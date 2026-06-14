@@ -35,7 +35,7 @@ void TetrisApp::run()
 
     while (!WindowShouldClose() && !shouldQuit_) {
         update(input_.pollState());
-        renderer_.draw(state_);
+        renderer_.draw(state_, showNextPreview_);
     }
 
     CloseWindow();
@@ -51,6 +51,10 @@ void TetrisApp::update(const input::InputState& inputState)
     if (inputState.restartPressed) {
         state_.reset();
         horizontalMoveRepeater_.reset();
+    }
+
+    if (inputState.toggleNextPreviewPressed) {
+        showNextPreview_ = !showNextPreview_;
     }
 
     const float frameTime = GetFrameTime();

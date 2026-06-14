@@ -10,6 +10,27 @@ namespace {
 
 using KickTable = std::array<GridPosition, 5>;
 
+[[nodiscard]] int scoreForLineClear(int lineCount)
+{
+    if (lineCount == 1) {
+        return 100;
+    }
+
+    if (lineCount == 2) {
+        return 300;
+    }
+
+    if (lineCount == 3) {
+        return 500;
+    }
+
+    if (lineCount == 4) {
+        return 800;
+    }
+
+    return 0;
+}
+
 [[nodiscard]] KickTable kickTableForJlSTz(int fromRotation, int toRotation)
 {
     if (fromRotation == 0 && toRotation == 1) {
@@ -93,13 +114,13 @@ using KickTable = std::array<GridPosition, 5>;
 
 GameState::GameState()
 {
-    spawnNextPiece();
+    initializePieceQueue();
 }
 
 GameState::GameState(PieceGenerator pieceGenerator)
     : pieceGenerator_(pieceGenerator)
 {
-    spawnNextPiece();
+    initializePieceQueue();
 }
 
 const Board& GameState::board() const
@@ -120,6 +141,11 @@ const Tetromino& GameState::activePiece() const
 GridPosition GameState::activePiecePosition() const
 {
     return activePiece_.position();
+}
+
+TetrominoType GameState::nextPieceType() const
+{
+    return nextPieceType_;
 }
 
 const RotationInfo& GameState::lastRotation() const
@@ -146,6 +172,21 @@ bool GameState::isLineClearingRow(int y) const
     return clearingRows_[y];
 }
 
+int GameState::score() const
+{
+    return score_;
+}
+
+int GameState::linesCleared() const
+{
+    return linesCleared_;
+}
+
+int GameState::piecesLocked() const
+{
+    return piecesLocked_;
+}
+
 void GameState::update(float deltaSeconds)
 {
     if (phase_ == GamePhase::LineClearing) {
@@ -168,9 +209,12 @@ void GameState::reset()
     clearingRows_.fill(false);
     lastLockResult_ = LockResult{};
     lastSuccessfulActionWasRotation_ = false;
+    score_ = 0;
+    linesCleared_ = 0;
+    piecesLocked_ = 0;
     resetLockDelay();
     lineClearDelaySeconds_ = 0.0F;
-    spawnNextPiece();
+    initializePieceQueue();
 }
 
 bool GameState::moveLeft()
@@ -430,6 +474,7 @@ bool GameState::tryRotate(RotationDirection direction)
 void GameState::lockActivePiece()
 {
     lastLockResult_ = buildLockResult();
+    ++piecesLocked_;
 
     for (const auto cell : activePiece_.cells()) {
         board_.setCell(cell.x, cell.y, true);
@@ -437,13 +482,22 @@ void GameState::lockActivePiece()
 
     resetLockDelay();
 
-    if (markFullLines()) {
+    const bool hasFullLines = markFullLines();
+    updateStatsAfterLock(markedLineCount());
+
+    if (hasFullLines) {
         phase_ = GamePhase::LineClearing;
         lineClearDelaySeconds_ = 0.0F;
         return;
     }
 
     spawnNextPiece();
+}
+
+void GameState::updateStatsAfterLock(int clearedLineCount)
+{
+    linesCleared_ += clearedLineCount;
+    score_ += scoreForLineClear(clearedLineCount);
 }
 
 bool GameState::markFullLines()
@@ -459,6 +513,18 @@ bool GameState::markFullLines()
     }
 
     return hasFullLine;
+}
+
+int GameState::markedLineCount() const
+{
+    int lineCount = 0;
+    for (const bool isClearing : clearingRows_) {
+        if (isClearing) {
+            ++lineCount;
+        }
+    }
+
+    return lineCount;
 }
 
 void GameState::finishLineClear()
@@ -506,10 +572,21 @@ void GameState::removeLine(int y)
     }
 }
 
-void GameState::spawnNextPiece()
+void GameState::initializePieceQueue()
 {
     activePiece_ = Tetromino{pieceGenerator_.next()};
     activePiece_.setPosition(GridPosition{3, 0});
+    nextPieceType_ = pieceGenerator_.next();
+    lastRotation_ = RotationInfo{};
+    lastSuccessfulActionWasRotation_ = false;
+    resetLockDelay();
+}
+
+void GameState::spawnNextPiece()
+{
+    activePiece_ = Tetromino{nextPieceType_};
+    activePiece_.setPosition(GridPosition{3, 0});
+    nextPieceType_ = pieceGenerator_.next();
     lastRotation_ = RotationInfo{};
     lastSuccessfulActionWasRotation_ = false;
     resetLockDelay();

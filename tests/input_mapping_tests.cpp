@@ -72,5 +72,14 @@ int main()
         assert(state.rotateClockwisePressed);
     }
 
+    {
+        KeySnapshot keys{};
+        keys.nPressed = true;
+
+        const auto state = mapKeySnapshotToInputState(keys);
+
+        assert(state.toggleNextPreviewPressed);
+    }
+
     return 0;
 }
