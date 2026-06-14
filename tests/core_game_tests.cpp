@@ -17,10 +17,38 @@
 using tetris::core::GameState;
 using tetris::core::GamePhase;
 using tetris::core::PieceGenerator;
+using tetris::core::RotationDirection;
+using tetris::core::Tetromino;
 using tetris::core::TetrominoType;
 
 int main()
 {
+    {
+        Tetromino piece{TetrominoType::T};
+        piece.setPosition({0, 0});
+        piece.rotate(RotationDirection::Clockwise);
+
+        const auto cells = piece.cells();
+
+        assert(cells[0].x == 2 && cells[0].y == 1);
+        assert(cells[1].x == 1 && cells[1].y == 0);
+        assert(cells[2].x == 1 && cells[2].y == 1);
+        assert(cells[3].x == 1 && cells[3].y == 2);
+    }
+
+    {
+        Tetromino piece{TetrominoType::I};
+        piece.setPosition({0, 0});
+        piece.rotate(RotationDirection::Clockwise);
+
+        const auto cells = piece.cells();
+
+        assert(cells[0].x == 2 && cells[0].y == 0);
+        assert(cells[1].x == 2 && cells[1].y == 1);
+        assert(cells[2].x == 2 && cells[2].y == 2);
+        assert(cells[3].x == 2 && cells[3].y == 3);
+    }
+
     {
         PieceGenerator generator{std::array<int, 7>{0, 0, 0, 0, 0, 0, 1}, 123U};
 
@@ -144,16 +172,34 @@ int main()
     {
         GameState game{PieceGenerator{std::array<int, 7>{0, 0, 1, 0, 0, 0, 0}, 123U}};
 
+        assert(game.rotateClockwise());
+
+        for (int i = 0; i < 20; ++i) {
+            game.moveLeft();
+        }
+
+        assert(game.activePiecePosition().x == -1);
+        assert(game.rotateClockwise());
+        assert(game.activePiecePosition().x == 0);
+        assert(game.activePiece().rotation() == 2);
+        assert(game.lastRotation().usedKick);
+        assert(game.lastRotation().kickIndex == 1);
+        assert(game.lastRotation().pieceType == TetrominoType::T);
+    }
+
+    {
+        GameState game{PieceGenerator{std::array<int, 7>{0, 0, 1, 0, 0, 0, 0}, 123U}};
+
         for (int i = 0; i < 20; ++i) {
             game.moveRight();
         }
 
         assert(game.activePiecePosition().x == 7);
         assert(game.rotateClockwise());
-        assert(game.activePiecePosition().x == 6);
+        assert(game.activePiecePosition().x == 7);
         assert(game.activePiece().rotation() == 1);
-        assert(game.lastRotation().usedKick);
-        assert(game.lastRotation().kickIndex == 1);
+        assert(!game.lastRotation().usedKick);
+        assert(game.lastRotation().kickIndex == 0);
         assert(game.lastRotation().pieceType == TetrominoType::T);
     }
 

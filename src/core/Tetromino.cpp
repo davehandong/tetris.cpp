@@ -28,7 +28,8 @@ constexpr std::array<Shape, 7> BaseShapes{{
     }
 
     for (int i = 0; i < rotation; ++i) {
-        cell = GridPosition{3 - cell.y, cell.x};
+        const int maxCoordinate = type == TetrominoType::I ? 3 : 2;
+        cell = GridPosition{maxCoordinate - cell.y, cell.x};
     }
 
     return cell;
