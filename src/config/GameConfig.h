@@ -16,6 +16,20 @@ constexpr int WindowHeight = BoardHeight * CellSize;
 
 constexpr float NormalDropIntervalSeconds = 0.6F;
 constexpr float SoftDropIntervalSeconds = 0.05F;
+constexpr int LinesPerLevel = 10;
+constexpr int MaxLevel = 10;
+constexpr std::array<float, MaxLevel> GravityDropIntervalsByLevel{
+    0.60F,
+    0.52F,
+    0.44F,
+    0.36F,
+    0.30F,
+    0.24F,
+    0.19F,
+    0.15F,
+    0.11F,
+    0.08F,
+};
 constexpr float HorizontalMoveRepeatDelaySeconds = 0.18F;
 constexpr float HorizontalMoveRepeatIntervalSeconds = 0.06F;
 constexpr float LockDelaySeconds = 0.5F;

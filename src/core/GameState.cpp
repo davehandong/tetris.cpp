@@ -31,6 +31,35 @@ using KickTable = std::array<GridPosition, 5>;
     return 0;
 }
 
+[[nodiscard]] int scoreForTSpin(LockSpinType spinType, int clearedLineCount)
+{
+    if (spinType == LockSpinType::TSpinMini) {
+        if (clearedLineCount == 1) {
+            return 200;
+        }
+
+        return 100;
+    }
+
+    if (spinType == LockSpinType::TSpin) {
+        if (clearedLineCount == 1) {
+            return 800;
+        }
+
+        if (clearedLineCount == 2) {
+            return 1200;
+        }
+
+        if (clearedLineCount == 3) {
+            return 1600;
+        }
+
+        return 400;
+    }
+
+    return scoreForLineClear(clearedLineCount);
+}
+
 [[nodiscard]] KickTable kickTableForJlSTz(int fromRotation, int toRotation)
 {
     if (fromRotation == 0 && toRotation == 1) {
@@ -187,8 +216,23 @@ int GameState::piecesLocked() const
     return piecesLocked_;
 }
 
+int GameState::level() const
+{
+    const int calculatedLevel = linesCleared_ / config::LinesPerLevel + 1;
+    return calculatedLevel > config::MaxLevel ? config::MaxLevel : calculatedLevel;
+}
+
+float GameState::gravityDropIntervalSeconds() const
+{
+    return config::GravityDropIntervalsByLevel[level() - 1];
+}
+
 void GameState::update(float deltaSeconds)
 {
+    if (phase_ == GamePhase::GameOver) {
+        return;
+    }
+
     if (phase_ == GamePhase::LineClearing) {
         lineClearDelaySeconds_ += deltaSeconds;
 
@@ -496,8 +540,9 @@ void GameState::lockActivePiece()
 
 void GameState::updateStatsAfterLock(int clearedLineCount)
 {
+    const int currentLevel = level();
     linesCleared_ += clearedLineCount;
-    score_ += scoreForLineClear(clearedLineCount);
+    score_ += scoreForTSpin(lastLockResult_.spinType, clearedLineCount) * currentLevel;
 }
 
 bool GameState::markFullLines()
@@ -586,6 +631,15 @@ void GameState::spawnNextPiece()
 {
     activePiece_ = Tetromino{nextPieceType_};
     activePiece_.setPosition(GridPosition{3, 0});
+
+    if (!canPlace(activePiece_)) {
+        phase_ = GamePhase::GameOver;
+        lastRotation_ = RotationInfo{};
+        lastSuccessfulActionWasRotation_ = false;
+        resetLockDelay();
+        return;
+    }
+
     nextPieceType_ = pieceGenerator_.next();
     lastRotation_ = RotationInfo{};
     lastSuccessfulActionWasRotation_ = false;

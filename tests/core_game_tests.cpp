@@ -3,6 +3,7 @@
 
 #include <cassert>
 #include <array>
+#include <cmath>
 #include <iostream>
 
 #undef assert
@@ -21,6 +22,34 @@ using tetris::core::PieceGenerator;
 using tetris::core::RotationDirection;
 using tetris::core::Tetromino;
 using tetris::core::TetrominoType;
+
+namespace {
+
+void setUpSingleLineClear(GameState& game)
+{
+    game.board().clear();
+    for (int x = 0; x < game.board().width(); ++x) {
+        if (x < 3 || x > 5) {
+            game.board().setCell(x, game.board().height() - 1, true);
+        }
+    }
+}
+
+void lockSingleLineClear(GameState& game)
+{
+    setUpSingleLineClear(game);
+    game.hardDrop();
+    if (game.phase() == GamePhase::LineClearing) {
+        game.update(1.0F);
+    }
+}
+
+bool nearlyEqual(float left, float right)
+{
+    return std::fabs(left - right) < 0.0001F;
+}
+
+} // namespace
 
 int main()
 {
@@ -137,17 +166,66 @@ int main()
     {
         GameState game{PieceGenerator{std::array<int, 7>{0, 0, 1, 0, 0, 0, 0}, 123U}};
 
-        for (int x = 0; x < game.board().width(); ++x) {
-            if (x < 3 || x > 5) {
-                game.board().setCell(x, game.board().height() - 1, true);
-            }
-        }
+        setUpSingleLineClear(game);
 
         game.hardDrop();
 
         assert(game.score() == 100);
         assert(game.linesCleared() == 1);
         assert(game.piecesLocked() == 1);
+    }
+
+    {
+        GameState game{PieceGenerator{std::array<int, 7>{0, 0, 1, 0, 0, 0, 0}, 123U}};
+
+        assert(game.level() == 1);
+        assert(nearlyEqual(game.gravityDropIntervalSeconds(), 0.60F));
+
+        for (int i = 0; i < 10; ++i) {
+            lockSingleLineClear(game);
+        }
+
+        assert(game.linesCleared() == 10);
+        assert(game.level() == 2);
+        assert(nearlyEqual(game.gravityDropIntervalSeconds(), 0.52F));
+        assert(game.score() == 1000);
+    }
+
+    {
+        GameState game{PieceGenerator{std::array<int, 7>{0, 0, 1, 0, 0, 0, 0}, 123U}};
+
+        for (int i = 0; i < 100; ++i) {
+            lockSingleLineClear(game);
+        }
+
+        assert(game.linesCleared() == 100);
+        assert(game.level() == 10);
+        assert(nearlyEqual(game.gravityDropIntervalSeconds(), 0.08F));
+    }
+
+    {
+        GameState game{PieceGenerator{std::array<int, 7>{0, 0, 1, 0, 0, 0, 0}, 123U}};
+
+        game.board().setCell(4, 0, true);
+        game.hardDrop();
+
+        assert(game.phase() == GamePhase::GameOver);
+
+        const int score = game.score();
+        const int level = game.level();
+        const int piecesLocked = game.piecesLocked();
+        const auto nextPieceType = game.nextPieceType();
+
+        game.update(10.0F);
+        game.hardDrop();
+        game.moveLeft();
+        game.rotateClockwise();
+
+        assert(game.phase() == GamePhase::GameOver);
+        assert(game.score() == score);
+        assert(game.level() == level);
+        assert(game.piecesLocked() == piecesLocked);
+        assert(game.nextPieceType() == nextPieceType);
     }
 
     {
@@ -301,6 +379,7 @@ int main()
 
         assert(game.lastLockResult().spinType == LockSpinType::TSpin);
         assert(game.lastLockResult().pieceType == TetrominoType::T);
+        assert(game.score() == 400);
     }
 
     {
@@ -321,6 +400,7 @@ int main()
 
         assert(game.lastLockResult().spinType == LockSpinType::TSpinMini);
         assert(game.lastLockResult().pieceType == TetrominoType::T);
+        assert(game.score() == 100);
     }
 
     {

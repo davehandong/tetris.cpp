@@ -29,7 +29,9 @@ void RaylibRenderer::draw(const core::GameState& state, bool showNextPreview, bo
     BeginDrawing();
     ClearBackground(Color{245, 247, 250, 255});
 
-    if (paused) {
+    if (state.phase() == core::GamePhase::GameOver) {
+        drawGameOverOverlay();
+    } else if (paused) {
         drawPauseOverlay();
     } else {
         drawBoard(state);
@@ -125,6 +127,31 @@ void RaylibRenderer::drawPauseOverlay() const
         LIGHTGRAY);
 }
 
+void RaylibRenderer::drawGameOverOverlay() const
+{
+    DrawRectangle(0, 0, config::BoardPixelWidth, config::WindowHeight, Color{25, 20, 24, 255});
+
+    const char* title = "GAME OVER";
+    const int titleFontSize = 32;
+    const int titleWidth = MeasureText(title, titleFontSize);
+    DrawText(
+        title,
+        (config::BoardPixelWidth - titleWidth) / 2,
+        config::WindowHeight / 2 - 42,
+        titleFontSize,
+        RAYWHITE);
+
+    const char* hint = "Press R to restart";
+    const int hintFontSize = 18;
+    const int hintWidth = MeasureText(hint, hintFontSize);
+    DrawText(
+        hint,
+        (config::BoardPixelWidth - hintWidth) / 2,
+        config::WindowHeight / 2 + 6,
+        hintFontSize,
+        LIGHTGRAY);
+}
+
 void RaylibRenderer::drawSidePanel(const core::GameState& state, bool showNextPreview) const
 {
     const int panelX = config::BoardPixelWidth;
@@ -181,6 +208,10 @@ void RaylibRenderer::drawStats(const core::GameState& state, int originX, int or
     y += 58;
     DrawText("LINES", originX, y, 14, LIGHTGRAY);
     DrawText(std::to_string(state.linesCleared()).c_str(), originX, y + 18, 22, RAYWHITE);
+
+    y += 58;
+    DrawText("LEVEL", originX, y, 14, LIGHTGRAY);
+    DrawText(std::to_string(state.level()).c_str(), originX, y + 18, 22, RAYWHITE);
 
     y += 58;
     DrawText("PIECES", originX, y, 14, LIGHTGRAY);

@@ -59,6 +59,10 @@ void TetrisApp::update(const input::InputState& inputState)
         showNextPreview_ = !showNextPreview_;
     }
 
+    if (state_.phase() == core::GamePhase::GameOver) {
+        return;
+    }
+
     if (inputState.pausePressed) {
         paused_ = !paused_;
         horizontalMoveRepeater_.reset();
@@ -97,7 +101,7 @@ void TetrisApp::update(const input::InputState& inputState)
 
     const float dropInterval = inputState.softDropHeld
         ? config::SoftDropIntervalSeconds
-        : config::NormalDropIntervalSeconds;
+        : state_.gravityDropIntervalSeconds();
 
     if (dropAccumulatorSeconds_ >= dropInterval) {
         state_.softDrop();

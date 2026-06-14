@@ -13,6 +13,7 @@ private:
     void drawActivePiece(const core::GameState& state) const;
     void drawGrid() const;
     void drawPauseOverlay() const;
+    void drawGameOverOverlay() const;
     void drawSidePanel(const core::GameState& state, bool showNextPreview) const;
     void drawNextPiecePreview(core::TetrominoType type, int originX, int originY) const;
     void drawStats(const core::GameState& state, int originX, int originY) const;

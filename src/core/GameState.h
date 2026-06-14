@@ -8,7 +8,8 @@ namespace tetris::core {
 
 enum class GamePhase {
     Playing,
-    LineClearing
+    LineClearing,
+    GameOver
 };
 
 struct RotationInfo {
@@ -49,6 +50,8 @@ public:
     [[nodiscard]] int score() const;
     [[nodiscard]] int linesCleared() const;
     [[nodiscard]] int piecesLocked() const;
+    [[nodiscard]] int level() const;
+    [[nodiscard]] float gravityDropIntervalSeconds() const;
 
     void update(float deltaSeconds);
     void reset();
