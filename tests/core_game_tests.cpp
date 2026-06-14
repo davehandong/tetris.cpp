@@ -3,8 +3,19 @@
 
 #include <cassert>
 #include <array>
+#include <iostream>
+
+#undef assert
+#define assert(expression) \
+    do { \
+        if (!(expression)) { \
+            std::cerr << "Assertion failed at line " << __LINE__ << ": " #expression << '\n'; \
+            return 1; \
+        } \
+    } while (false)
 
 using tetris::core::GameState;
+using tetris::core::GamePhase;
 using tetris::core::PieceGenerator;
 using tetris::core::TetrominoType;
 
@@ -52,6 +63,70 @@ int main()
 
         assert(occupiedCount == 4);
         assert(game.activePiecePosition().y == 0);
+    }
+
+    {
+        GameState game{PieceGenerator{std::array<int, 7>{0, 0, 1, 0, 0, 0, 0}, 123U}};
+
+        while (game.softDrop()) {
+        }
+
+        assert(game.phase() == GamePhase::Playing);
+        assert(game.activePiecePosition().y == 18);
+
+        game.update(0.49F);
+
+        int occupiedCount = 0;
+        for (int y = 0; y < game.board().height(); ++y) {
+            for (int x = 0; x < game.board().width(); ++x) {
+                if (game.board().isCellOccupied(x, y)) {
+                    ++occupiedCount;
+                }
+            }
+        }
+
+        assert(occupiedCount == 0);
+        assert(game.activePiecePosition().y == 18);
+
+        game.update(0.02F);
+
+        occupiedCount = 0;
+        for (int y = 0; y < game.board().height(); ++y) {
+            for (int x = 0; x < game.board().width(); ++x) {
+                if (game.board().isCellOccupied(x, y)) {
+                    ++occupiedCount;
+                }
+            }
+        }
+
+        assert(occupiedCount == 4);
+        assert(game.activePiecePosition().y == 0);
+    }
+
+    {
+        GameState game{PieceGenerator{std::array<int, 7>{0, 0, 1, 0, 0, 0, 0}, 123U}};
+
+        while (game.softDrop()) {
+        }
+
+        for (int i = 0; i < 15; ++i) {
+            assert(i % 2 == 0 ? game.moveLeft() : game.moveRight());
+            game.update(0.49F);
+        }
+
+        assert(game.moveRight());
+        game.update(0.49F);
+
+        int occupiedCount = 0;
+        for (int y = 0; y < game.board().height(); ++y) {
+            for (int x = 0; x < game.board().width(); ++x) {
+                if (game.board().isCellOccupied(x, y)) {
+                    ++occupiedCount;
+                }
+            }
+        }
+
+        assert(occupiedCount == 4);
     }
 
     {
@@ -111,7 +186,26 @@ int main()
 
         game.hardDrop();
 
+        assert(game.phase() == GamePhase::LineClearing);
+        assert(game.isLineClearingRow(game.board().height() - 1));
+
+        game.update(0.17F);
+
         int occupiedCount = 0;
+        for (int y = 0; y < game.board().height(); ++y) {
+            for (int x = 0; x < game.board().width(); ++x) {
+                if (game.board().isCellOccupied(x, y)) {
+                    ++occupiedCount;
+                }
+            }
+        }
+
+        assert(occupiedCount == 11);
+        assert(game.phase() == GamePhase::LineClearing);
+
+        game.update(0.01F);
+
+        occupiedCount = 0;
         for (int y = 0; y < game.board().height(); ++y) {
             for (int x = 0; x < game.board().width(); ++x) {
                 if (game.board().isCellOccupied(x, y)) {

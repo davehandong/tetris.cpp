@@ -1,5 +1,7 @@
 #include "GameState.h"
 
+#include "GameConfig.h"
+
 #include <array>
 
 namespace tetris::core {
@@ -125,50 +127,127 @@ const RotationInfo& GameState::lastRotation() const
     return lastRotation_;
 }
 
+GamePhase GameState::phase() const
+{
+    return phase_;
+}
+
+bool GameState::isLineClearingRow(int y) const
+{
+    if (y < 0 || y >= Board::height()) {
+        return false;
+    }
+
+    return clearingRows_[y];
+}
+
+void GameState::update(float deltaSeconds)
+{
+    if (phase_ == GamePhase::LineClearing) {
+        lineClearDelaySeconds_ += deltaSeconds;
+
+        if (lineClearDelaySeconds_ >= config::LineClearDelaySeconds) {
+            finishLineClear();
+        }
+
+        return;
+    }
+
+    updateLockDelay(deltaSeconds);
+}
+
 void GameState::reset()
 {
     board_.clear();
+    phase_ = GamePhase::Playing;
+    clearingRows_.fill(false);
+    resetLockDelay();
+    lineClearDelaySeconds_ = 0.0F;
     spawnNextPiece();
 }
 
 bool GameState::moveLeft()
 {
-    return tryMove(-1, 0);
+    if (phase_ != GamePhase::Playing) {
+        return false;
+    }
+
+    const bool moved = tryMove(-1, 0);
+    if (moved) {
+        resetLockDelayIfGrounded();
+    }
+
+    return moved;
 }
 
 bool GameState::moveRight()
 {
-    return tryMove(1, 0);
+    if (phase_ != GamePhase::Playing) {
+        return false;
+    }
+
+    const bool moved = tryMove(1, 0);
+    if (moved) {
+        resetLockDelayIfGrounded();
+    }
+
+    return moved;
 }
 
 bool GameState::softDrop()
 {
+    if (phase_ != GamePhase::Playing) {
+        return false;
+    }
+
     if (tryMove(0, 1)) {
+        resetLockDelay();
         return true;
     }
 
-    lockActivePiece();
-    spawnNextPiece();
+    updateLockDelay(0.0F);
     return false;
 }
 
 void GameState::hardDrop()
 {
+    if (phase_ != GamePhase::Playing) {
+        return;
+    }
+
     while (tryMove(0, 1)) {
     }
 
+    resetLockDelay();
     lockActivePiece();
-    spawnNextPiece();
 }
 
 bool GameState::rotateClockwise()
 {
-    return tryRotate(RotationDirection::Clockwise);
+    if (phase_ != GamePhase::Playing) {
+        return false;
+    }
+
+    const bool rotated = tryRotate(RotationDirection::Clockwise);
+    if (rotated) {
+        resetLockDelayIfGrounded();
+    }
+
+    return rotated;
 }
 
 bool GameState::rotateCounterClockwise()
 {
-    return tryRotate(RotationDirection::CounterClockwise);
+    if (phase_ != GamePhase::Playing) {
+        return false;
+    }
+
+    const bool rotated = tryRotate(RotationDirection::CounterClockwise);
+    if (rotated) {
+        resetLockDelayIfGrounded();
+    }
+
+    return rotated;
 }
 
 bool GameState::canPlace(const Tetromino& piece) const
@@ -184,6 +263,48 @@ bool GameState::canPlace(const Tetromino& piece) const
     }
 
     return true;
+}
+
+bool GameState::isActivePieceGrounded() const
+{
+    auto dropped = activePiece_;
+    dropped.moveBy(0, 1);
+    return !canPlace(dropped);
+}
+
+void GameState::updateLockDelay(float deltaSeconds)
+{
+    if (!isActivePieceGrounded()) {
+        resetLockDelay();
+        return;
+    }
+
+    lockDelaySeconds_ += deltaSeconds;
+
+    if (lockDelaySeconds_ >= config::LockDelaySeconds) {
+        lockActivePiece();
+    }
+}
+
+void GameState::resetLockDelay()
+{
+    lockDelaySeconds_ = 0.0F;
+    lockDelayResetCount_ = 0;
+}
+
+void GameState::resetLockDelayIfGrounded()
+{
+    if (!isActivePieceGrounded()) {
+        resetLockDelay();
+        return;
+    }
+
+    if (lockDelayResetCount_ >= config::MaxLockDelayResets) {
+        return;
+    }
+
+    lockDelaySeconds_ = 0.0F;
+    ++lockDelayResetCount_;
 }
 
 bool GameState::tryMove(int dx, int dy)
@@ -244,19 +365,51 @@ void GameState::lockActivePiece()
         board_.setCell(cell.x, cell.y, true);
     }
 
-    clearFullLines();
+    resetLockDelay();
+
+    if (markFullLines()) {
+        phase_ = GamePhase::LineClearing;
+        lineClearDelaySeconds_ = 0.0F;
+        return;
+    }
+
+    spawnNextPiece();
 }
 
-void GameState::clearFullLines()
+bool GameState::markFullLines()
+{
+    clearingRows_.fill(false);
+    bool hasFullLine = false;
+
+    for (int y = Board::height() - 1; y >= 0; --y) {
+        if (isLineFull(y)) {
+            clearingRows_[y] = true;
+            hasFullLine = true;
+        }
+    }
+
+    return hasFullLine;
+}
+
+void GameState::finishLineClear()
 {
     for (int y = Board::height() - 1; y >= 0; --y) {
-        if (!isLineFull(y)) {
+        if (!clearingRows_[y]) {
             continue;
         }
 
         removeLine(y);
+        for (int row = y; row > 0; --row) {
+            clearingRows_[row] = clearingRows_[row - 1];
+        }
+        clearingRows_[0] = false;
         ++y;
     }
+
+    clearingRows_.fill(false);
+    lineClearDelaySeconds_ = 0.0F;
+    phase_ = GamePhase::Playing;
+    spawnNextPiece();
 }
 
 bool GameState::isLineFull(int y) const
@@ -288,6 +441,7 @@ void GameState::spawnNextPiece()
     activePiece_ = Tetromino{pieceGenerator_.next()};
     activePiece_.setPosition(GridPosition{3, 0});
     lastRotation_ = RotationInfo{};
+    resetLockDelay();
 }
 
 } // namespace tetris::core

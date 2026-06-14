@@ -6,6 +6,11 @@
 
 namespace tetris::core {
 
+enum class GamePhase {
+    Playing,
+    LineClearing
+};
+
 struct RotationInfo {
     bool succeeded{false};
     bool usedKick{false};
@@ -26,7 +31,10 @@ public:
     [[nodiscard]] const Tetromino& activePiece() const;
     [[nodiscard]] GridPosition activePiecePosition() const;
     [[nodiscard]] const RotationInfo& lastRotation() const;
+    [[nodiscard]] GamePhase phase() const;
+    [[nodiscard]] bool isLineClearingRow(int y) const;
 
+    void update(float deltaSeconds);
     void reset();
     bool moveLeft();
     bool moveRight();
@@ -40,12 +48,22 @@ private:
     Tetromino activePiece_{TetrominoType::T};
     PieceGenerator pieceGenerator_;
     RotationInfo lastRotation_{};
+    GamePhase phase_{GamePhase::Playing};
+    std::array<bool, config::BoardHeight> clearingRows_{};
+    float lockDelaySeconds_{0.0F};
+    int lockDelayResetCount_{0};
+    float lineClearDelaySeconds_{0.0F};
 
     [[nodiscard]] bool canPlace(const Tetromino& piece) const;
+    [[nodiscard]] bool isActivePieceGrounded() const;
+    void updateLockDelay(float deltaSeconds);
+    void resetLockDelay();
+    void resetLockDelayIfGrounded();
     bool tryMove(int dx, int dy);
     bool tryRotate(RotationDirection direction);
     void lockActivePiece();
-    void clearFullLines();
+    [[nodiscard]] bool markFullLines();
+    void finishLineClear();
     [[nodiscard]] bool isLineFull(int y) const;
     void removeLine(int y);
     void spawnNextPiece();

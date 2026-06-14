@@ -54,6 +54,13 @@ void TetrisApp::update(const input::InputState& inputState)
     }
 
     const float frameTime = GetFrameTime();
+
+    if (state_.phase() == core::GamePhase::LineClearing) {
+        state_.update(frameTime);
+        dropAccumulatorSeconds_ = 0.0F;
+        return;
+    }
+
     applyHorizontalMove(state_, horizontalMoveRepeater_.update(inputState, frameTime));
 
     if (inputState.rotateCounterClockwisePressed) {
@@ -80,6 +87,8 @@ void TetrisApp::update(const input::InputState& inputState)
         state_.softDrop();
         dropAccumulatorSeconds_ = 0.0F;
     }
+
+    state_.update(frameTime);
 }
 
 } // namespace tetris::app

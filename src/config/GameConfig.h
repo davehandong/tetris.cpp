@@ -15,6 +15,9 @@ constexpr float NormalDropIntervalSeconds = 0.6F;
 constexpr float SoftDropIntervalSeconds = 0.05F;
 constexpr float HorizontalMoveRepeatDelaySeconds = 0.18F;
 constexpr float HorizontalMoveRepeatIntervalSeconds = 0.06F;
+constexpr float LockDelaySeconds = 0.5F;
+constexpr int MaxLockDelayResets = 15;
+constexpr float LineClearDelaySeconds = 0.18F;
 
 // Weight order: I, O, T, S, Z, J, L. Larger values make a piece more likely.
 constexpr std::array<int, 7> TetrominoSpawnWeights{1, 1, 1, 1, 1, 1, 1};

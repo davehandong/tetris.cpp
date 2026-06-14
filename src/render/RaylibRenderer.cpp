@@ -20,6 +20,7 @@ void RaylibRenderer::draw(const core::GameState& state) const
 void RaylibRenderer::drawBoard(const core::GameState& state) const
 {
     const auto& board = state.board();
+    const bool flashOn = static_cast<int>(GetTime() * 16.0) % 2 == 0;
 
     for (int y = 0; y < config::BoardHeight; ++y) {
         for (int x = 0; x < config::BoardWidth; ++x) {
@@ -32,13 +33,17 @@ void RaylibRenderer::drawBoard(const core::GameState& state) const
                 y * config::CellSize,
                 config::CellSize,
                 config::CellSize,
-                SKYBLUE);
+                state.isLineClearingRow(y) && flashOn ? ORANGE : SKYBLUE);
         }
     }
 }
 
 void RaylibRenderer::drawActivePiece(const core::GameState& state) const
 {
+    if (state.phase() != core::GamePhase::Playing) {
+        return;
+    }
+
     for (const auto cell : state.activePiece().cells()) {
         DrawRectangle(
             cell.x * config::CellSize,
