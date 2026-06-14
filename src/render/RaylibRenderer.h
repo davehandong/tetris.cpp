@@ -10,6 +10,7 @@ public:
 
 private:
     void drawBoard(const core::GameState& state) const;
+    void drawActivePiece(const core::GameState& state) const;
     void drawGrid() const;
 };
 

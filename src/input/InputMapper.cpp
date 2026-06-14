@@ -1,0 +1,20 @@
+#include "InputMapper.h"
+
+namespace tetris::input {
+
+InputState mapKeySnapshotToInputState(const KeySnapshot& keys)
+{
+    return InputState{
+        .moveLeftPressed = keys.leftPressed || keys.aPressed,
+        .moveRightPressed = keys.rightPressed || keys.dPressed,
+        .softDropHeld = keys.downHeld || keys.sHeld,
+        .hardDropPressed = keys.upPressed || keys.wPressed,
+        .rotateCounterClockwisePressed = keys.jPressed,
+        .rotateClockwisePressed = keys.kPressed,
+        .pausePressed = keys.pPressed,
+        .restartPressed = keys.rPressed,
+        .quitPressed = keys.escapePressed,
+    };
+}
+
+} // namespace tetris::input

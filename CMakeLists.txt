@@ -23,4 +23,7 @@ endif()
 
 add_subdirectory(${RAYLIB_DIR})
 
+enable_testing()
+
 add_subdirectory(src)
+add_subdirectory(tests)

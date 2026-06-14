@@ -11,6 +11,7 @@ void RaylibRenderer::draw(const core::GameState& state) const
     ClearBackground(RAYWHITE);
 
     drawBoard(state);
+    drawActivePiece(state);
     drawGrid();
 
     EndDrawing();
@@ -33,6 +34,18 @@ void RaylibRenderer::drawBoard(const core::GameState& state) const
                 config::CellSize,
                 SKYBLUE);
         }
+    }
+}
+
+void RaylibRenderer::drawActivePiece(const core::GameState& state) const
+{
+    for (const auto cell : state.activePiece().cells()) {
+        DrawRectangle(
+            cell.x * config::CellSize,
+            cell.y * config::CellSize,
+            config::CellSize,
+            config::CellSize,
+            BLUE);
     }
 }
 

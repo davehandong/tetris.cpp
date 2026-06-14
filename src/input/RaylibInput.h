@@ -1,21 +1,12 @@
 #pragma once
 
-namespace tetris::input {
+#include "InputState.h"
 
-enum class GameAction {
-    None,
-    MoveLeft,
-    MoveRight,
-    Rotate,
-    SoftDrop,
-    HardDrop,
-    Pause,
-    Quit
-};
+namespace tetris::input {
 
 class RaylibInput {
 public:
-    [[nodiscard]] GameAction pollAction() const;
+    [[nodiscard]] InputState pollState() const;
 };
 
 } // namespace tetris::input

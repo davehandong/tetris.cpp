@@ -15,8 +15,9 @@ private:
     input::RaylibInput input_;
     render::RaylibRenderer renderer_;
     bool shouldQuit_{false};
+    float dropAccumulatorSeconds_{0.0F};
 
-    void handleAction(input::GameAction action);
+    void update(const input::InputState& inputState);
 };
 
 } // namespace tetris::app

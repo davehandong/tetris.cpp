@@ -1,34 +1,27 @@
 #include "RaylibInput.h"
 
+#include "InputMapper.h"
 #include "raylib.h"
 
 namespace tetris::input {
 
-GameAction RaylibInput::pollAction() const
+InputState RaylibInput::pollState() const
 {
-    if (IsKeyPressed(KEY_ESCAPE)) {
-        return GameAction::Quit;
-    }
-    if (IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A)) {
-        return GameAction::MoveLeft;
-    }
-    if (IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D)) {
-        return GameAction::MoveRight;
-    }
-    if (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)) {
-        return GameAction::Rotate;
-    }
-    if (IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) {
-        return GameAction::SoftDrop;
-    }
-    if (IsKeyPressed(KEY_SPACE)) {
-        return GameAction::HardDrop;
-    }
-    if (IsKeyPressed(KEY_P)) {
-        return GameAction::Pause;
-    }
-
-    return GameAction::None;
+    return mapKeySnapshotToInputState(KeySnapshot{
+        .leftPressed = IsKeyPressed(KEY_LEFT),
+        .aPressed = IsKeyPressed(KEY_A),
+        .rightPressed = IsKeyPressed(KEY_RIGHT),
+        .dPressed = IsKeyPressed(KEY_D),
+        .downHeld = IsKeyDown(KEY_DOWN),
+        .sHeld = IsKeyDown(KEY_S),
+        .upPressed = IsKeyPressed(KEY_UP),
+        .wPressed = IsKeyPressed(KEY_W),
+        .jPressed = IsKeyPressed(KEY_J),
+        .kPressed = IsKeyPressed(KEY_K),
+        .pPressed = IsKeyPressed(KEY_P),
+        .rPressed = IsKeyPressed(KEY_R),
+        .escapePressed = IsKeyPressed(KEY_ESCAPE),
+    });
 }
 
 } // namespace tetris::input

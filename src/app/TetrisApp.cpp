@@ -11,17 +11,55 @@ void TetrisApp::run()
     SetTargetFPS(60);
 
     while (!WindowShouldClose() && !shouldQuit_) {
-        handleAction(input_.pollAction());
+        update(input_.pollState());
         renderer_.draw(state_);
     }
 
     CloseWindow();
 }
 
-void TetrisApp::handleAction(input::GameAction action)
+void TetrisApp::update(const input::InputState& inputState)
 {
-    if (action == input::GameAction::Quit) {
+    if (inputState.quitPressed) {
         shouldQuit_ = true;
+        return;
+    }
+
+    if (inputState.restartPressed) {
+        state_.reset();
+    }
+
+    if (inputState.moveLeftPressed) {
+        state_.moveLeft();
+    }
+
+    if (inputState.moveRightPressed) {
+        state_.moveRight();
+    }
+
+    if (inputState.rotateCounterClockwisePressed) {
+        state_.rotateCounterClockwise();
+    }
+
+    if (inputState.rotateClockwisePressed) {
+        state_.rotateClockwise();
+    }
+
+    if (inputState.hardDropPressed) {
+        state_.hardDrop();
+        dropAccumulatorSeconds_ = 0.0F;
+        return;
+    }
+
+    dropAccumulatorSeconds_ += GetFrameTime();
+
+    const float dropInterval = inputState.softDropHeld
+        ? config::SoftDropIntervalSeconds
+        : config::NormalDropIntervalSeconds;
+
+    if (dropAccumulatorSeconds_ >= dropInterval) {
+        state_.softDrop();
+        dropAccumulatorSeconds_ = 0.0F;
     }
 }
 

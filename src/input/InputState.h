@@ -1,0 +1,17 @@
+#pragma once
+
+namespace tetris::input {
+
+struct InputState {
+    bool moveLeftPressed{false};
+    bool moveRightPressed{false};
+    bool softDropHeld{false};
+    bool hardDropPressed{false};
+    bool rotateCounterClockwisePressed{false};
+    bool rotateClockwisePressed{false};
+    bool pausePressed{false};
+    bool restartPressed{false};
+    bool quitPressed{false};
+};
+
+} // namespace tetris::input
