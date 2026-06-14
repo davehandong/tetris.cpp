@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Tetris
+Comment=Play Tetris
+Exec=@CMAKE_INSTALL_PREFIX@/bin/tetris
+Icon=@TETRIS_DESKTOP_ICON@
+Terminal=false
+Categories=Game;
