@@ -24,14 +24,16 @@ namespace {
 
 } // namespace
 
-void RaylibRenderer::draw(const core::GameState& state, bool showNextPreview, bool paused) const
+void RaylibRenderer::draw(const core::GameState& state, bool showNextPreview, app::GameFlowMode flowMode) const
 {
     BeginDrawing();
     ClearBackground(Color{245, 247, 250, 255});
 
     if (state.phase() == core::GamePhase::GameOver) {
         drawGameOverOverlay();
-    } else if (paused) {
+    } else if (flowMode == app::GameFlowMode::StartScreen) {
+        drawStartOverlay();
+    } else if (flowMode == app::GameFlowMode::Paused) {
         drawPauseOverlay();
     } else {
         drawBoard(state);
@@ -100,6 +102,31 @@ void RaylibRenderer::drawGrid() const
             y * config::CellSize,
             LIGHTGRAY);
     }
+}
+
+void RaylibRenderer::drawStartOverlay() const
+{
+    DrawRectangle(0, 0, config::BoardPixelWidth, config::WindowHeight, Color{16, 24, 30, 255});
+
+    const char* title = "TETRIS";
+    const int titleFontSize = 42;
+    const int titleWidth = MeasureText(title, titleFontSize);
+    DrawText(
+        title,
+        (config::BoardPixelWidth - titleWidth) / 2,
+        config::WindowHeight / 2 - 56,
+        titleFontSize,
+        RAYWHITE);
+
+    const char* hint = "Press SPACE to start";
+    const int hintFontSize = 18;
+    const int hintWidth = MeasureText(hint, hintFontSize);
+    DrawText(
+        hint,
+        (config::BoardPixelWidth - hintWidth) / 2,
+        config::WindowHeight / 2 + 8,
+        hintFontSize,
+        LIGHTGRAY);
 }
 
 void RaylibRenderer::drawPauseOverlay() const

@@ -35,7 +35,7 @@ void TetrisApp::run()
 
     while (!WindowShouldClose() && !shouldQuit_) {
         update(input_.pollState());
-        renderer_.draw(state_, showNextPreview_, paused_);
+        renderer_.draw(state_, showNextPreview_, flow_.mode());
     }
 
     CloseWindow();
@@ -51,7 +51,6 @@ void TetrisApp::update(const input::InputState& inputState)
     if (inputState.restartPressed) {
         state_.reset();
         horizontalMoveRepeater_.reset();
-        paused_ = false;
         dropAccumulatorSeconds_ = 0.0F;
     }
 
@@ -59,17 +58,15 @@ void TetrisApp::update(const input::InputState& inputState)
         showNextPreview_ = !showNextPreview_;
     }
 
+    flow_.update(inputState);
+
     if (state_.phase() == core::GamePhase::GameOver) {
         return;
     }
 
-    if (inputState.pausePressed) {
-        paused_ = !paused_;
+    if (!flow_.isStarted() || flow_.isPaused()) {
         horizontalMoveRepeater_.reset();
         dropAccumulatorSeconds_ = 0.0F;
-    }
-
-    if (paused_) {
         return;
     }
 

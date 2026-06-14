@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameFlowController.h"
 #include "GameState.h"
 #include "HorizontalMoveRepeater.h"
 #include "RaylibInput.h"
@@ -18,8 +19,8 @@ private:
     input::RaylibInput input_;
     render::RaylibRenderer renderer_;
     HorizontalMoveRepeater horizontalMoveRepeater_;
+    GameFlowController flow_;
     bool shouldQuit_{false};
-    bool paused_{false};
     bool showNextPreview_{true};
     float dropAccumulatorSeconds_{0.0F};
 

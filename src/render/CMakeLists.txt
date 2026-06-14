@@ -9,6 +9,7 @@ target_include_directories(tetris_render
 
 target_link_libraries(tetris_render
     PUBLIC
+        tetris_app_logic
         tetris_core
     PRIVATE
         raylib

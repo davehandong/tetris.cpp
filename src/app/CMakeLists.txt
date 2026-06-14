@@ -1,4 +1,5 @@
 add_library(tetris_app_logic
+    GameFlowController.cpp
     HorizontalMoveRepeater.cpp
 )
 
