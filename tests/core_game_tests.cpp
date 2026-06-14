@@ -88,6 +88,28 @@ int main()
     }
 
     {
+        PieceGenerator generator{123U};
+        std::array<int, 7> counts{};
+
+        for (int i = 0; i < 7; ++i) {
+            ++counts[static_cast<int>(generator.next())];
+        }
+
+        for (const int count : counts) {
+            assert(count == 1);
+        }
+
+        counts.fill(0);
+        for (int i = 0; i < 14; ++i) {
+            ++counts[static_cast<int>(generator.next())];
+        }
+
+        for (const int count : counts) {
+            assert(count == 2);
+        }
+    }
+
+    {
         GameState game{PieceGenerator{std::array<int, 7>{0, 0, 0, 0, 0, 0, 1}, 123U}};
 
         assert(game.activePiece().type() == TetrominoType::L);

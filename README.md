@@ -2,6 +2,10 @@
 
 A small cross-platform Tetris project built with CMake, C++20, and raylib.
 
+See [docs/game-guide.md](docs/game-guide.md) for controls, gameplay rules, scoring, and source structure.
+
+中文版说明见 [docs/game-guide.zh-CN.md](docs/game-guide.zh-CN.md)。
+
 ## Build
 
 Install a C++20 compiler first:
