@@ -6,6 +6,16 @@
 
 namespace tetris::core {
 
+struct RotationInfo {
+    bool succeeded{false};
+    bool usedKick{false};
+    int kickIndex{0};
+    TetrominoType pieceType{TetrominoType::T};
+    RotationDirection direction{RotationDirection::Clockwise};
+    int fromRotation{0};
+    int toRotation{0};
+};
+
 class GameState {
 public:
     GameState();
@@ -15,6 +25,7 @@ public:
     [[nodiscard]] Board& board();
     [[nodiscard]] const Tetromino& activePiece() const;
     [[nodiscard]] GridPosition activePiecePosition() const;
+    [[nodiscard]] const RotationInfo& lastRotation() const;
 
     void reset();
     bool moveLeft();
@@ -28,6 +39,7 @@ private:
     Board board_;
     Tetromino activePiece_{TetrominoType::T};
     PieceGenerator pieceGenerator_;
+    RotationInfo lastRotation_{};
 
     [[nodiscard]] bool canPlace(const Tetromino& piece) const;
     bool tryMove(int dx, int dy);

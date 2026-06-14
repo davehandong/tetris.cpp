@@ -69,6 +69,40 @@ int main()
     {
         GameState game{PieceGenerator{std::array<int, 7>{0, 0, 1, 0, 0, 0, 0}, 123U}};
 
+        for (int i = 0; i < 20; ++i) {
+            game.moveRight();
+        }
+
+        assert(game.activePiecePosition().x == 7);
+        assert(game.rotateClockwise());
+        assert(game.activePiecePosition().x == 6);
+        assert(game.activePiece().rotation() == 1);
+        assert(game.lastRotation().usedKick);
+        assert(game.lastRotation().kickIndex == 1);
+        assert(game.lastRotation().pieceType == TetrominoType::T);
+    }
+
+    {
+        GameState game{PieceGenerator{std::array<int, 7>{1, 0, 0, 0, 0, 0, 0}, 123U}};
+
+        assert(game.rotateClockwise());
+
+        for (int i = 0; i < 20; ++i) {
+            game.moveLeft();
+        }
+
+        assert(game.activePiecePosition().x == -2);
+        assert(game.rotateClockwise());
+        assert(game.activePiecePosition().x == 0);
+        assert(game.activePiece().rotation() == 2);
+        assert(game.lastRotation().usedKick);
+        assert(game.lastRotation().kickIndex == 2);
+        assert(game.lastRotation().pieceType == TetrominoType::I);
+    }
+
+    {
+        GameState game{PieceGenerator{std::array<int, 7>{0, 0, 1, 0, 0, 0, 0}, 123U}};
+
         for (int x = 0; x < game.board().width(); ++x) {
             if (x < 3 || x > 5) {
                 game.board().setCell(x, game.board().height() - 1, true);

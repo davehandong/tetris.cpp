@@ -1,6 +1,93 @@
 #include "GameState.h"
 
+#include <array>
+
 namespace tetris::core {
+
+namespace {
+
+using KickTable = std::array<GridPosition, 5>;
+
+[[nodiscard]] KickTable kickTableForJlSTz(int fromRotation, int toRotation)
+{
+    if (fromRotation == 0 && toRotation == 1) {
+        return KickTable{{{0, 0}, {-1, 0}, {-1, -1}, {0, 2}, {-1, 2}}};
+    }
+
+    if (fromRotation == 1 && toRotation == 0) {
+        return KickTable{{{0, 0}, {1, 0}, {1, 1}, {0, -2}, {1, -2}}};
+    }
+
+    if (fromRotation == 1 && toRotation == 2) {
+        return KickTable{{{0, 0}, {1, 0}, {1, 1}, {0, -2}, {1, -2}}};
+    }
+
+    if (fromRotation == 2 && toRotation == 1) {
+        return KickTable{{{0, 0}, {-1, 0}, {-1, -1}, {0, 2}, {-1, 2}}};
+    }
+
+    if (fromRotation == 2 && toRotation == 3) {
+        return KickTable{{{0, 0}, {1, 0}, {1, -1}, {0, 2}, {1, 2}}};
+    }
+
+    if (fromRotation == 3 && toRotation == 2) {
+        return KickTable{{{0, 0}, {-1, 0}, {-1, 1}, {0, -2}, {-1, -2}}};
+    }
+
+    if (fromRotation == 3 && toRotation == 0) {
+        return KickTable{{{0, 0}, {-1, 0}, {-1, 1}, {0, -2}, {-1, -2}}};
+    }
+
+    return KickTable{{{0, 0}, {1, 0}, {1, -1}, {0, 2}, {1, 2}}};
+}
+
+[[nodiscard]] KickTable kickTableForI(int fromRotation, int toRotation)
+{
+    if (fromRotation == 0 && toRotation == 1) {
+        return KickTable{{{0, 0}, {-2, 0}, {1, 0}, {-2, 1}, {1, -2}}};
+    }
+
+    if (fromRotation == 1 && toRotation == 0) {
+        return KickTable{{{0, 0}, {2, 0}, {-1, 0}, {2, -1}, {-1, 2}}};
+    }
+
+    if (fromRotation == 1 && toRotation == 2) {
+        return KickTable{{{0, 0}, {-1, 0}, {2, 0}, {-1, -2}, {2, 1}}};
+    }
+
+    if (fromRotation == 2 && toRotation == 1) {
+        return KickTable{{{0, 0}, {1, 0}, {-2, 0}, {1, 2}, {-2, -1}}};
+    }
+
+    if (fromRotation == 2 && toRotation == 3) {
+        return KickTable{{{0, 0}, {2, 0}, {-1, 0}, {2, -1}, {-1, 2}}};
+    }
+
+    if (fromRotation == 3 && toRotation == 2) {
+        return KickTable{{{0, 0}, {-2, 0}, {1, 0}, {-2, 1}, {1, -2}}};
+    }
+
+    if (fromRotation == 3 && toRotation == 0) {
+        return KickTable{{{0, 0}, {1, 0}, {-2, 0}, {1, 2}, {-2, -1}}};
+    }
+
+    return KickTable{{{0, 0}, {-1, 0}, {2, 0}, {-1, -2}, {2, 1}}};
+}
+
+[[nodiscard]] KickTable kickTableFor(TetrominoType type, int fromRotation, int toRotation)
+{
+    if (type == TetrominoType::I) {
+        return kickTableForI(fromRotation, toRotation);
+    }
+
+    if (type == TetrominoType::O) {
+        return KickTable{{{0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}}};
+    }
+
+    return kickTableForJlSTz(fromRotation, toRotation);
+}
+
+} // namespace
 
 GameState::GameState()
 {
@@ -31,6 +118,11 @@ const Tetromino& GameState::activePiece() const
 GridPosition GameState::activePiecePosition() const
 {
     return activePiece_.position();
+}
+
+const RotationInfo& GameState::lastRotation() const
+{
+    return lastRotation_;
 }
 
 void GameState::reset()
@@ -109,15 +201,41 @@ bool GameState::tryMove(int dx, int dy)
 
 bool GameState::tryRotate(RotationDirection direction)
 {
+    const int fromRotation = activePiece_.rotation();
     auto rotated = activePiece_;
     rotated.rotate(direction);
+    const int toRotation = rotated.rotation();
+    const auto offsets = kickTableFor(rotated.type(), fromRotation, toRotation);
 
-    if (!canPlace(rotated)) {
-        return false;
+    for (int i = 0; i < static_cast<int>(offsets.size()); ++i) {
+        auto kicked = rotated;
+        kicked.moveBy(offsets[i].x, offsets[i].y);
+
+        if (canPlace(kicked)) {
+            activePiece_ = kicked;
+            lastRotation_ = RotationInfo{
+                .succeeded = true,
+                .usedKick = i != 0,
+                .kickIndex = i,
+                .pieceType = activePiece_.type(),
+                .direction = direction,
+                .fromRotation = fromRotation,
+                .toRotation = toRotation,
+            };
+            return true;
+        }
     }
 
-    activePiece_ = rotated;
-    return true;
+    lastRotation_ = RotationInfo{
+        .succeeded = false,
+        .usedKick = false,
+        .kickIndex = 0,
+        .pieceType = activePiece_.type(),
+        .direction = direction,
+        .fromRotation = fromRotation,
+        .toRotation = toRotation,
+    };
+    return false;
 }
 
 void GameState::lockActivePiece()
@@ -169,6 +287,7 @@ void GameState::spawnNextPiece()
 {
     activePiece_ = Tetromino{pieceGenerator_.next()};
     activePiece_.setPosition(GridPosition{3, 0});
+    lastRotation_ = RotationInfo{};
 }
 
 } // namespace tetris::core
