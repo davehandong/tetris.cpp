@@ -24,14 +24,19 @@ namespace {
 
 } // namespace
 
-void RaylibRenderer::draw(const core::GameState& state, bool showNextPreview) const
+void RaylibRenderer::draw(const core::GameState& state, bool showNextPreview, bool paused) const
 {
     BeginDrawing();
     ClearBackground(Color{245, 247, 250, 255});
 
-    drawBoard(state);
-    drawActivePiece(state);
-    drawGrid();
+    if (paused) {
+        drawPauseOverlay();
+    } else {
+        drawBoard(state);
+        drawActivePiece(state);
+        drawGrid();
+    }
+
     drawSidePanel(state, showNextPreview);
 
     EndDrawing();
@@ -93,6 +98,31 @@ void RaylibRenderer::drawGrid() const
             y * config::CellSize,
             LIGHTGRAY);
     }
+}
+
+void RaylibRenderer::drawPauseOverlay() const
+{
+    DrawRectangle(0, 0, config::BoardPixelWidth, config::WindowHeight, Color{18, 22, 31, 255});
+
+    const char* title = "PAUSED";
+    const int titleFontSize = 34;
+    const int titleWidth = MeasureText(title, titleFontSize);
+    DrawText(
+        title,
+        (config::BoardPixelWidth - titleWidth) / 2,
+        config::WindowHeight / 2 - 42,
+        titleFontSize,
+        RAYWHITE);
+
+    const char* hint = "Press SPACE to resume";
+    const int hintFontSize = 18;
+    const int hintWidth = MeasureText(hint, hintFontSize);
+    DrawText(
+        hint,
+        (config::BoardPixelWidth - hintWidth) / 2,
+        config::WindowHeight / 2 + 6,
+        hintFontSize,
+        LIGHTGRAY);
 }
 
 void RaylibRenderer::drawSidePanel(const core::GameState& state, bool showNextPreview) const

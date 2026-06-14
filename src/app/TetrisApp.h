@@ -19,6 +19,7 @@ private:
     render::RaylibRenderer renderer_;
     HorizontalMoveRepeater horizontalMoveRepeater_;
     bool shouldQuit_{false};
+    bool paused_{false};
     bool showNextPreview_{true};
     float dropAccumulatorSeconds_{0.0F};
 

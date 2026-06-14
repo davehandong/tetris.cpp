@@ -23,6 +23,7 @@ InputState RaylibInput::pollState() const
         .jPressed = IsKeyPressed(KEY_J),
         .kPressed = IsKeyPressed(KEY_K),
         .nPressed = IsKeyPressed(KEY_N),
+        .spacePressed = IsKeyPressed(KEY_SPACE),
         .pPressed = IsKeyPressed(KEY_P),
         .rPressed = IsKeyPressed(KEY_R),
         .escapePressed = IsKeyPressed(KEY_ESCAPE),

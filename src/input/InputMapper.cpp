@@ -14,7 +14,7 @@ InputState mapKeySnapshotToInputState(const KeySnapshot& keys)
         .rotateCounterClockwisePressed = keys.jPressed,
         .rotateClockwisePressed = keys.kPressed,
         .toggleNextPreviewPressed = keys.nPressed,
-        .pausePressed = keys.pPressed,
+        .pausePressed = keys.spacePressed || keys.pPressed,
         .restartPressed = keys.rPressed,
         .quitPressed = keys.escapePressed,
     };

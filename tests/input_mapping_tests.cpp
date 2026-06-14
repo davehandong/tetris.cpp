@@ -81,5 +81,14 @@ int main()
         assert(state.toggleNextPreviewPressed);
     }
 
+    {
+        KeySnapshot keys{};
+        keys.spacePressed = true;
+
+        const auto state = mapKeySnapshotToInputState(keys);
+
+        assert(state.pausePressed);
+    }
+
     return 0;
 }
