@@ -521,7 +521,7 @@ void GameState::lockActivePiece()
     ++piecesLocked_;
 
     for (const auto cell : activePiece_.cells()) {
-        board_.setCell(cell.x, cell.y, true);
+        board_.setCell(cell.x, cell.y, activePiece_.type());
     }
 
     resetLockDelay();
@@ -608,7 +608,11 @@ void GameState::removeLine(int y)
 {
     for (int row = y; row > 0; --row) {
         for (int x = 0; x < Board::width(); ++x) {
-            board_.setCell(x, row, board_.isCellOccupied(x, row - 1));
+            if (const auto type = board_.cellType(x, row - 1)) {
+                board_.setCell(x, row, *type);
+            } else {
+                board_.setCell(x, row, false);
+            }
         }
     }
 

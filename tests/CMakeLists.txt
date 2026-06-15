@@ -55,3 +55,19 @@ add_test(
     NAME tetris_game_flow_tests
     COMMAND tetris_game_flow_tests
 )
+
+add_executable(tetris_render_palette_tests
+    render_palette_tests.cpp
+)
+
+target_link_libraries(tetris_render_palette_tests
+    PRIVATE
+        tetris_render
+        tetris_core
+        raylib
+)
+
+add_test(
+    NAME tetris_render_palette_tests
+    COMMAND tetris_render_palette_tests
+)

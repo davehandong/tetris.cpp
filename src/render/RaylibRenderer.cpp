@@ -1,6 +1,7 @@
 #include "RaylibRenderer.h"
 
 #include "GameConfig.h"
+#include "TetrominoPalette.h"
 #include "raylib.h"
 
 #include <string>
@@ -53,7 +54,8 @@ void RaylibRenderer::drawBoard(const core::GameState& state) const
 
     for (int y = 0; y < config::BoardHeight; ++y) {
         for (int x = 0; x < config::BoardWidth; ++x) {
-            if (!board.isCellOccupied(x, y)) {
+            const auto cellType = board.cellType(x, y);
+            if (!cellType) {
                 continue;
             }
 
@@ -62,7 +64,7 @@ void RaylibRenderer::drawBoard(const core::GameState& state) const
                 y * config::CellSize,
                 config::CellSize,
                 config::CellSize,
-                state.isLineClearingRow(y) && flashOn ? ORANGE : SKYBLUE);
+                state.isLineClearingRow(y) && flashOn ? RAYWHITE : colorForTetromino(*cellType));
         }
     }
 }
@@ -79,7 +81,7 @@ void RaylibRenderer::drawActivePiece(const core::GameState& state) const
             cell.y * config::CellSize,
             config::CellSize,
             config::CellSize,
-            BLUE);
+            colorForTetromino(state.activePiece().type()));
     }
 }
 
@@ -214,7 +216,7 @@ void RaylibRenderer::drawNextPiecePreview(core::TetrominoType type, int originX,
             originY + cell.y * previewCellSize,
             previewCellSize,
             previewCellSize,
-            BLUE);
+            colorForTetromino(type));
         DrawRectangleLines(
             originX + cell.x * previewCellSize,
             originY + cell.y * previewCellSize,

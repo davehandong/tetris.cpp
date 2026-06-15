@@ -1,5 +1,6 @@
 add_library(tetris_render
     RaylibRenderer.cpp
+    TetrominoPalette.cpp
 )
 
 target_include_directories(tetris_render

@@ -147,6 +147,23 @@ int main()
     }
 
     {
+        GameState game{PieceGenerator{std::array<int, 7>{0, 0, 0, 0, 0, 0, 1}, 123U}};
+
+        game.hardDrop();
+
+        int lCellCount = 0;
+        for (int y = 0; y < game.board().height(); ++y) {
+            for (int x = 0; x < game.board().width(); ++x) {
+                if (game.board().cellType(x, y) == TetrominoType::L) {
+                    ++lCellCount;
+                }
+            }
+        }
+
+        assert(lCellCount == 4);
+    }
+
+    {
         GameState game{PieceGenerator{std::array<int, 7>{0, 0, 1, 0, 0, 0, 0}, 123U}};
 
         while (game.softDrop()) {
