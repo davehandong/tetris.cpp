@@ -2,7 +2,7 @@
 
 ## Overview
 
-`tetris.cpp` is a desktop Tetris game built with C++20, CMake, and raylib. The game currently implements modern Tetris-style movement basics, SRS wall kicks, T-spin detection, line clear delay, lock delay, level-based gravity, score tracking, pause, game over, next-piece preview, and a right-side stats panel.
+`tetris.cpp` is a desktop Tetris game built with C++20, CMake, and raylib. The game currently implements modern Tetris-style movement basics, SRS wall kicks, T-spin detection, line clear delay, lock delay, level-based gravity, score tracking, pause, game over, next-piece preview, gameplay sound effects, and a right-side stats panel.
 
 ## Controls
 
@@ -50,6 +50,8 @@ Rotation uses SRS-style wall kicks:
 - O does not need offset kicks.
 
 This allows pieces to rotate near walls, stacks, and the floor when a valid kicked position exists.
+
+Successful movement, rotation, soft drop, hard drop, and line clear events play short sound effects. The sounds come from Kenney's `Interface Sounds` pack under Creative Commons CC0; license notes are recorded in `assets/audio/LICENSES.md`.
 
 ### Lock Delay
 

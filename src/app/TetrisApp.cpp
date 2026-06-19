@@ -7,16 +7,17 @@ namespace tetris::app {
 
 namespace {
 
-void applyHorizontalMove(core::GameState& state, HorizontalMoveStep step)
+bool applyHorizontalMove(core::GameState& state, HorizontalMoveStep step)
 {
     if (step == HorizontalMoveStep::Left) {
-        state.moveLeft();
-        return;
+        return state.moveLeft();
     }
 
     if (step == HorizontalMoveStep::Right) {
-        state.moveRight();
+        return state.moveRight();
     }
+
+    return false;
 }
 
 } // namespace
@@ -73,23 +74,34 @@ void TetrisApp::update(const input::InputState& inputState)
     const float frameTime = GetFrameTime();
 
     if (state_.phase() == core::GamePhase::LineClearing) {
-        state_.update(frameTime);
+        updateStateAndPlayLineClear(frameTime);
         dropAccumulatorSeconds_ = 0.0F;
         return;
     }
 
-    applyHorizontalMove(state_, horizontalMoveRepeater_.update(inputState, frameTime));
+    if (applyHorizontalMove(state_, horizontalMoveRepeater_.update(inputState, frameTime))) {
+        audio_.playMove();
+    }
 
     if (inputState.rotateCounterClockwisePressed) {
-        state_.rotateCounterClockwise();
+        if (state_.rotateCounterClockwise()) {
+            audio_.playRotate();
+        }
     }
 
     if (inputState.rotateClockwisePressed) {
-        state_.rotateClockwise();
+        if (state_.rotateClockwise()) {
+            audio_.playRotate();
+        }
     }
 
     if (inputState.hardDropPressed) {
+        const auto phaseBefore = state_.phase();
         state_.hardDrop();
+        audio_.playHardDrop();
+        if (phaseBefore != core::GamePhase::LineClearing && state_.phase() == core::GamePhase::LineClearing) {
+            audio_.playLineClear();
+        }
         dropAccumulatorSeconds_ = 0.0F;
         return;
     }
@@ -101,11 +113,23 @@ void TetrisApp::update(const input::InputState& inputState)
         : state_.gravityDropIntervalSeconds();
 
     if (dropAccumulatorSeconds_ >= dropInterval) {
-        state_.softDrop();
+        if (state_.softDrop() && inputState.softDropHeld) {
+            audio_.playSoftDrop();
+        }
         dropAccumulatorSeconds_ = 0.0F;
     }
 
-    state_.update(frameTime);
+    updateStateAndPlayLineClear(frameTime);
+}
+
+void TetrisApp::updateStateAndPlayLineClear(float deltaSeconds)
+{
+    const auto phaseBefore = state_.phase();
+    state_.update(deltaSeconds);
+
+    if (phaseBefore != core::GamePhase::LineClearing && state_.phase() == core::GamePhase::LineClearing) {
+        audio_.playLineClear();
+    }
 }
 
 } // namespace tetris::app

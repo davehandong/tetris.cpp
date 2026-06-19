@@ -14,6 +14,7 @@ target_link_libraries(tetris_app_logic
 )
 
 add_executable(tetris WIN32 MACOSX_BUNDLE
+    AudioPlayer.cpp
     main.cpp
     TetrisApp.cpp
 )
@@ -68,9 +69,19 @@ target_link_libraries(tetris
         raylib
 )
 
+add_custom_command(TARGET tetris POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        ${CMAKE_SOURCE_DIR}/assets/audio
+        $<TARGET_FILE_DIR:tetris>/assets/audio
+)
+
 if(UNIX AND NOT APPLE)
     install(TARGETS tetris
         RUNTIME DESTINATION bin
+    )
+
+    install(DIRECTORY ${CMAKE_SOURCE_DIR}/assets/audio
+        DESTINATION bin/assets
     )
 
     set(TETRIS_DESKTOP_ICON tetris)
