@@ -83,6 +83,15 @@ int main()
 
     {
         KeySnapshot keys{};
+        keys.mPressed = true;
+
+        const auto state = mapKeySnapshotToInputState(keys);
+
+        assert(state.toggleMutePressed);
+    }
+
+    {
+        KeySnapshot keys{};
         keys.spacePressed = true;
 
         const auto state = mapKeySnapshotToInputState(keys);

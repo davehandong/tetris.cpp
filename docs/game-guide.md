@@ -15,6 +15,7 @@
 | Rotate counter-clockwise | J |
 | Rotate clockwise | K |
 | Toggle next-piece preview | N |
+| Toggle mute | M |
 | Pause / resume | Space / P |
 | Restart | R |
 | Quit | Esc |
@@ -51,7 +52,7 @@ Rotation uses SRS-style wall kicks:
 
 This allows pieces to rotate near walls, stacks, and the floor when a valid kicked position exists.
 
-Successful movement, rotation, soft drop, hard drop, and line clear events play short sound effects. The sounds come from Kenney's `Interface Sounds` pack under Creative Commons CC0; license notes are recorded in `assets/audio/LICENSES.md`.
+Successful movement, rotation, soft drop, hard drop, and line clear events play short sound effects. Background music plays on a loop, and M toggles all game audio. The sounds and music come from Kenney audio packs under Creative Commons CC0; license notes are recorded in `assets/audio/LICENSES.md`.
 
 ### Lock Delay
 

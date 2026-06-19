@@ -20,6 +20,7 @@ struct KeySnapshot {
     bool jPressed{false};
     bool kPressed{false};
     bool nPressed{false};
+    bool mPressed{false};
     bool spacePressed{false};
     bool pPressed{false};
     bool rPressed{false};

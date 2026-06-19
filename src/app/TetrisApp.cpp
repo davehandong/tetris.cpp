@@ -3,6 +3,8 @@
 #include "GameConfig.h"
 #include "raylib.h"
 
+#include <memory>
+
 namespace tetris::app {
 
 namespace {
@@ -32,13 +34,18 @@ TetrisApp::TetrisApp()
 void TetrisApp::run()
 {
     InitWindow(config::WindowWidth, config::WindowHeight, config::WindowTitle);
+    audio_ = std::make_unique<AudioPlayer>();
     SetTargetFPS(60);
 
     while (!WindowShouldClose() && !shouldQuit_) {
         update(input_.pollState());
+        audio_->updateMusic(
+            flow_.mode() == GameFlowMode::Playing
+            && state_.phase() != core::GamePhase::GameOver);
         renderer_.draw(state_, showNextPreview_, flow_.mode());
     }
 
+    audio_.reset();
     CloseWindow();
 }
 
@@ -57,6 +64,10 @@ void TetrisApp::update(const input::InputState& inputState)
 
     if (inputState.toggleNextPreviewPressed) {
         showNextPreview_ = !showNextPreview_;
+    }
+
+    if (inputState.toggleMutePressed) {
+        audio_->toggleMute();
     }
 
     flow_.update(inputState);
@@ -80,27 +91,27 @@ void TetrisApp::update(const input::InputState& inputState)
     }
 
     if (applyHorizontalMove(state_, horizontalMoveRepeater_.update(inputState, frameTime))) {
-        audio_.playMove();
+        audio_->playMove();
     }
 
     if (inputState.rotateCounterClockwisePressed) {
         if (state_.rotateCounterClockwise()) {
-            audio_.playRotate();
+            audio_->playRotate();
         }
     }
 
     if (inputState.rotateClockwisePressed) {
         if (state_.rotateClockwise()) {
-            audio_.playRotate();
+            audio_->playRotate();
         }
     }
 
     if (inputState.hardDropPressed) {
         const auto phaseBefore = state_.phase();
         state_.hardDrop();
-        audio_.playHardDrop();
+        audio_->playHardDrop();
         if (phaseBefore != core::GamePhase::LineClearing && state_.phase() == core::GamePhase::LineClearing) {
-            audio_.playLineClear();
+            audio_->playLineClear();
         }
         dropAccumulatorSeconds_ = 0.0F;
         return;
@@ -114,7 +125,7 @@ void TetrisApp::update(const input::InputState& inputState)
 
     if (dropAccumulatorSeconds_ >= dropInterval) {
         if (state_.softDrop() && inputState.softDropHeld) {
-            audio_.playSoftDrop();
+            audio_->playSoftDrop();
         }
         dropAccumulatorSeconds_ = 0.0F;
     }
@@ -128,7 +139,7 @@ void TetrisApp::updateStateAndPlayLineClear(float deltaSeconds)
     state_.update(deltaSeconds);
 
     if (phaseBefore != core::GamePhase::LineClearing && state_.phase() == core::GamePhase::LineClearing) {
-        audio_.playLineClear();
+        audio_->playLineClear();
     }
 }
 

@@ -15,6 +15,7 @@
 | 逆时针旋转 | J |
 | 顺时针旋转 | K |
 | 显示/隐藏下一块预览 | N |
+| 静音/取消静音 | M |
 | 暂停/继续 | Space / P |
 | 重新开始 | R |
 | 退出 | Esc |
@@ -60,7 +61,7 @@
 
 因此方块在靠墙、贴地或靠近已有堆叠时，只要存在合法的 kick 位置，就可以完成旋转。
 
-成功移动、旋转、软降、硬降和满行消除都会播放短音效。音效来自 Kenney 的 `Interface Sounds`，授权为 Creative Commons CC0，授权说明记录在 `assets/audio/LICENSES.md`。
+成功移动、旋转、软降、硬降和满行消除都会播放短音效。背景音乐会循环播放，按 M 可以切换全部游戏音频的静音状态。音效和音乐来自 Kenney 音频包，授权为 Creative Commons CC0，授权说明记录在 `assets/audio/LICENSES.md`。
 
 ### 锁定延迟
 

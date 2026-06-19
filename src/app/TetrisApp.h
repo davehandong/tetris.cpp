@@ -7,6 +7,8 @@
 #include "RaylibInput.h"
 #include "RaylibRenderer.h"
 
+#include <memory>
+
 namespace tetris::app {
 
 class TetrisApp {
@@ -21,7 +23,7 @@ private:
     render::RaylibRenderer renderer_;
     HorizontalMoveRepeater horizontalMoveRepeater_;
     GameFlowController flow_;
-    AudioPlayer audio_;
+    std::unique_ptr<AudioPlayer> audio_;
     bool shouldQuit_{false};
     bool showNextPreview_{true};
     float dropAccumulatorSeconds_{0.0F};

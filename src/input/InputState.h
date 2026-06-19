@@ -12,6 +12,7 @@ struct InputState {
     bool rotateCounterClockwisePressed{false};
     bool rotateClockwisePressed{false};
     bool toggleNextPreviewPressed{false};
+    bool toggleMutePressed{false};
     bool pausePressed{false};
     bool restartPressed{false};
     bool quitPressed{false};
